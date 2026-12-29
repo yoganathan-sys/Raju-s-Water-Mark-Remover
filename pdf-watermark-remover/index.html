@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Watermark Remover — Study2Success PDF Tools</title>
+  <meta
+    name="description"
+    content="Remove watermarks you own or are authorized to edit, while preserving your PDF content. 100% browser-based and privacy-focused."
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="s2s-topbar">
+    <div class="s2s-topbar-inner">
+      <a href="/pdf-tools/" class="s2s-brand" aria-label="Study2Success PDF Tools">
+        <span class="s2s-brand-mark">S2S</span>
+        <span>Study2Success</span>
+      </a>
+      <a href="/pdf-tools/" class="s2s-nav-link">
+        &larr; All PDF Tools
+      </a>
+    </div>
+  </header>
+
+  <main class="s2s-container">
+    <section class="s2s-hero">
+      <nav class="s2s-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/pdf-tools/">PDF Tools</a>
+        <span>/</span>
+        <span>PDF Watermark Remover</span>
+      </nav>
+      <span class="s2s-badge">Organize &amp; Edit PDF</span>
+      <span class="s2s-badge s2s-badge-lime">Remove Watermark</span>
+      <h1>PDF Watermark Remover</h1>
+      <p>Remove watermarks you own or are authorized to edit, while preserving your PDF content.</p>
+      <div class="s2s-privacy-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span>100% Browser-Based — Your PDF never leaves your device</span>
+      </div>
+    </section>
+
+    <div id="globalAlert" class="s2s-alert is-hidden" role="alert"></div>
+
+    <!-- A. Upload PDF -->
+    <section id="uploadSection">
+      <div id="dropzone" class="s2s-dropzone" role="button" tabindex="0" aria-label="Upload PDF file">
+        <div class="s2s-dropzone-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <polyline points="9 15 12 12 15 15"/>
+          </svg>
+        </div>
+        <h2>Upload your PDF</h2>
+        <p>Drag and drop a PDF file here, or browse from your device.</p>
+        <button id="browseBtn" type="button" class="s2s-btn s2s-btn-primary">
+          Browse Files
+        </button>
+        <input id="fileInput" type="file" accept="application/pdf,.pdf" class="is-hidden" />
+        <div class="s2s-file-hint">
+          Supports standard PDF files up to 50 MB. Password-protected or corrupted files are rejected.
+        </div>
+      </div>
+    </section>
+
+    <!-- Loaded File Bar -->
+    <section id="fileBarSection" class="s2s-card s2s-file-bar is-hidden">
+      <div class="s2s-file-meta">
+        <div class="s2s-file-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        <div style="min-width: 0;">
+          <div id="fileName" class="s2s-file-name">document.pdf</div>
+          <div id="fileSub" class="s2s-file-sub">0 KB &bull; 0 pages</div>
+        </div>
+      </div>
+      <div class="s2s-file-actions">
+        <button id="replaceFileBtn" type="button" class="s2s-btn s2s-btn-secondary s2s-btn-sm">
+          Replace File
+        </button>
+        <button id="removeFileBtn" type="button" class="s2s-btn s2s-btn-danger s2s-btn-sm">
+          Remove File
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Workspace -->
+    <section id="workspaceSection" class="s2s-workspace is-hidden">
+      <!-- B. PDF Preview -->
+      <div class="s2s-card">
+        <div class="s2s-card-title">
+          <span id="previewTitle">PDF Preview</span>
+          <span id="previewStatusBadge" class="s2s-badge">Original PDF</span>
+        </div>
+
+        <div class="s2s-preview-toolbar">
+          <div class="s2s-toolbar-group">
+            <button id="prevPageBtn" type="button" class="s2s-btn s2s-btn-secondary s2s-btn-sm" aria-label="Previous page">
+              &larr; Prev
+            </button>
+            <span id="pageIndicator" class="s2s-page-indicator">Page 1 / 1</span>
+            <button id="nextPageBtn" type="button" class="s2s-btn s2s-btn-secondary s2s-btn-sm" aria-label="Next page">
+              Next &rarr;
+            </button>
+          </div>
+          <div class="s2s-toolbar-group">
+            <button id="zoomOutBtn" type="button" class="s2s-btn s2s-btn-secondary s2s-btn-sm" aria-label="Zoom out">&minus;</button>
+            <span id="zoomLabel" style="font-size: 0.85rem; font-weight: 700; min-width: 48px; text-align: center;">100%</span>
+            <button id="zoomInBtn" type="button" class="s2s-btn s2s-btn-secondary s2s-btn-sm" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+
+        <div class="s2s-preview-stage">
+          <canvas id="previewCanvas" aria-label="PDF page preview"></canvas>
+        </div>
+
+        <div id="thumbStrip" class="s2s-thumb-strip" aria-label="Page thumbnails"></div>
+      </div>
+
+      <!-- C, D, E. Detection, Selection, Removal Controls -->
+      <div class="s2s-stack">
+        <div class="s2s-card">
+          <div class="s2s-card-title">
+            <span>Watermark Detection</span>
+            <span id="detectionBadge" class="s2s-badge">Analyzing...</span>
+          </div>
+
+          <div class="s2s-stat-grid" style="margin-bottom: 14px;">
+            <div class="s2s-stat">
+              <div id="statRemovable" class="s2s-stat-value">0</div>
+              <div class="s2s-stat-label">Removable Elements</div>
+            </div>
+            <div class="s2s-stat">
+              <div id="statAffectedPages" class="s2s-stat-value">0</div>
+              <div class="s2s-stat-label">Affected Pages</div>
+            </div>
+          </div>
+
+          <div id="detectionMessage" class="s2s-alert s2s-alert-info" style="margin-bottom: 12px;">
+            Scanning PDF structure for authorized watermark annotations and overlay objects...
+          </div>
+
+          <div id="selectionControls" class="is-hidden">
+            <div class="s2s-select-actions">
+              <button id="selectAllBtn" type="button" class="s2s-btn s2s-btn-secondary s2s-btn-sm">
+                Select All
+              </button>
+              <button id="deselectAllBtn" type="button" class="s2s-btn s2s-btn-secondary s2s-btn-sm">
+                Clear Selection
+              </button>
+            </div>
+            <div id="detectionList" class="s2s-detection-list"></div>
+          </div>
+        </div>
+
+        <div class="s2s-card">
+          <div class="s2s-card-title">
+            <span>Diagnostic Inspection</span>
+            <span class="s2s-badge">PDF Structure</span>
+          </div>
+          <div id="diagnosticSection" style="font-size: 0.85rem; color: var(--s2s-muted);">
+            Upload a PDF to inspect its internal structure.
+          </div>
+        </div>
+
+        <div class="s2s-card">
+          <div class="s2s-card-title">Remove Watermark</div>
+
+          <label class="s2s-auth-box" style="margin-bottom: 12px;">
+            <input id="removeLinksCheckbox" type="checkbox" />
+            <span>
+              <strong>Remove all clickable links from this PDF</strong><br />
+              <span style="font-size: 0.8rem; color: var(--s2s-muted);">
+                Removes clickable hyperlinks and navigation links from all PDF pages.
+                <strong id="detectedLinksCount" style="color: var(--s2s-primary);">0 detected</strong>
+              </span>
+            </span>
+          </label>
+
+          <label class="s2s-auth-box" style="margin-bottom: 10px;">
+            <input id="removeVisibleUrlsCheckbox" type="checkbox" />
+            <span>
+              <strong>Remove Visible Website Links</strong><br />
+              <span style="font-size: 0.8rem; color: var(--s2s-muted);">
+                Also remove visible website addresses and linked text from PDF pages.
+                <strong id="detectedVisibleUrlsCount" style="color: var(--s2s-primary);">0 detected</strong>
+              </span>
+            </span>
+          </label>
+
+          <div id="visibleUrlsPanel" class="is-hidden" style="margin-bottom: 12px;">
+            <div class="s2s-select-actions">
+              <button id="selectAllUrlsBtn" type="button" class="s2s-btn s2s-btn-secondary s2s-btn-sm">
+                Select All URLs
+              </button>
+              <button id="clearAllUrlsBtn" type="button" class="s2s-btn s2s-btn-secondary s2s-btn-sm">
+                Clear All
+              </button>
+            </div>
+            <div id="visibleUrlsList" class="s2s-detection-list" style="max-height: 180px;"></div>
+          </div>
+
+          <label class="s2s-auth-box" style="margin-bottom: 14px;">
+            <input id="authCheckbox" type="checkbox" />
+            <span>I own this PDF or have authorization to remove its watermark.</span>
+          </label>
+
+          <button id="removeWmBtn" type="button" class="s2s-btn s2s-btn-primary s2s-btn-block" disabled>
+            Process PDF
+          </button>
+
+          <div id="progressWrap" class="s2s-progress-wrap is-hidden">
+            <div class="s2s-progress-bar">
+              <div id="progressFill" class="s2s-progress-fill"></div>
+            </div>
+            <div id="progressLabel" class="s2s-progress-label">Processing...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- F. Result & Download -->
+    <section id="resultSection" class="s2s-card s2s-result-card is-hidden">
+      <div class="s2s-card-title">
+        <span>Processing Complete</span>
+        <span class="s2s-badge s2s-badge-lime">Cleaned PDF Ready</span>
+      </div>
+
+      <div class="s2s-stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));">
+        <div class="s2s-stat">
+          <div id="resRemoved" class="s2s-stat-value">0</div>
+          <div class="s2s-stat-label">Watermarks Removed</div>
+        </div>
+        <div class="s2s-stat">
+          <div id="resLinksRemoved" class="s2s-stat-value">0</div>
+          <div class="s2s-stat-label">Hyperlinks Removed</div>
+        </div>
+        <div class="s2s-stat">
+          <div id="resVisibleUrlsRemoved" class="s2s-stat-value">0</div>
+          <div class="s2s-stat-label">Visible URLs Removed</div>
+        </div>
+        <div class="s2s-stat">
+          <div id="resProcessed" class="s2s-stat-value">0</div>
+          <div class="s2s-stat-label">Pages Processed</div>
+        </div>
+        <div class="s2s-stat">
+          <div id="resModified" class="s2s-stat-value">0</div>
+          <div class="s2s-stat-label">Pages Modified</div>
+        </div>
+        <div class="s2s-stat">
+          <div id="resUnchanged" class="s2s-stat-value">0</div>
+          <div class="s2s-stat-label">Pages Unchanged</div>
+        </div>
+      </div>
+
+      <p id="resFilename" style="margin: 14px 0 0; font-size: 0.9rem; color: var(--s2s-muted);"></p>
+
+      <div class="s2s-result-actions">
+        <button id="previewCleanedBtn" type="button" class="s2s-btn s2s-btn-secondary">
+          Preview Cleaned PDF
+        </button>
+        <button id="downloadBtn" type="button" class="s2s-btn s2s-btn-primary">
+          Download Cleaned PDF
+        </button>
+        <button id="processAnotherBtn" type="button" class="s2s-btn s2s-btn-secondary">
+          Process Another PDF
+        </button>
+      </div>
+    </section>
+
+    <!-- Supported Watermark Types Info -->
+    <section class="s2s-info-grid" aria-label="Supported watermark types">
+      <article class="s2s-card s2s-info-card">
+        <h3>Supported Elements</h3>
+        <p>Removes separate PDF watermark annotations, editable watermark overlay objects/layers, and Study2Success-generated watermark elements marked for safe removal.</p>
+      </article>
+      <article class="s2s-card s2s-info-card">
+        <h3>Flattened Watermarks</h3>
+        <p>If a watermark is permanently merged into page text or scanned images, safe automatic removal is not available. We never paint fake white boxes over your content.</p>
+      </article>
+      <article class="s2s-card s2s-info-card">
+        <h3>Privacy First</h3>
+        <p>All PDF inspection, previewing, and removal runs locally in your browser. Files are never uploaded, stored, or shared with external servers.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="s2s-footer">
+    &copy; Study2Success PDF Tools &mdash; Intended only for PDFs you own or are authorized to modify.
+  </footer>
+
+  <!-- Libraries (client-side only) -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
