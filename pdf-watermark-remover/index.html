@@ -94,6 +94,22 @@
       </div>
     </section>
 
+    <!-- Document Protection Notice (shown when a protected/uncertain document is blocked) -->
+    <section id="protectionNoticeSection" class="s2s-card is-hidden" style="border-color: var(--s2s-error-border); background: var(--s2s-error-bg); margin-bottom: 20px;" role="alert">
+      <div class="s2s-card-title" style="color: var(--s2s-error-text);">
+        <span id="protectionNoticeTitle">Document Protection Notice</span>
+        <span id="protectionCategoryBadge" class="s2s-badge" style="background: #FFFFFF; color: var(--s2s-error-text); border-color: var(--s2s-error-border);">Protected</span>
+      </div>
+      <p id="protectionNoticeMessage" style="margin: 0 0 10px; color: var(--s2s-error-text); font-weight: 600;">
+        This file appears to contain government-issued, identity-related or official certificate information. For document authenticity and public safety, watermark removal is unavailable for this file.
+      </p>
+      <p id="protectionReason" style="margin: 0 0 6px; font-size: 0.9rem; color: var(--s2s-text);"></p>
+      <p id="protectionRecommendation" style="margin: 0 0 16px; font-size: 0.9rem; color: var(--s2s-muted);"></p>
+      <button id="protectionClearBtn" type="button" class="s2s-btn s2s-btn-danger">
+        Clear File
+      </button>
+    </section>
+
     <!-- Main Two-Column Workspace -->
     <section id="workspaceSection" class="s2s-workspace is-hidden">
       <!-- B. PDF Preview -->
@@ -210,10 +226,13 @@
             <div id="visibleUrlsList" class="s2s-detection-list" style="max-height: 180px;"></div>
           </div>
 
-          <label class="s2s-auth-box" style="margin-bottom: 14px;">
+          <label class="s2s-auth-box" style="margin-bottom: 10px;">
             <input id="authCheckbox" type="checkbox" />
-            <span>I own this PDF or have authorization to remove its watermark.</span>
+            <span>I confirm that I own this document or have permission to modify it.</span>
           </label>
+          <p style="margin: 0 0 14px; font-size: 0.8rem; color: var(--s2s-muted);">
+            Watermarks may indicate ownership, authenticity or document verification. Only remove watermarks from documents you are authorized to modify.
+          </p>
 
           <button id="removeWmBtn" type="button" class="s2s-btn s2s-btn-primary s2s-btn-block" disabled>
             Process PDF
@@ -289,8 +308,8 @@
         <p>If a watermark is permanently merged into page text or scanned images, safe automatic removal is not available. We never paint fake white boxes over your content.</p>
       </article>
       <article class="s2s-card s2s-info-card">
-        <h3>Privacy First</h3>
-        <p>All PDF inspection, previewing, and removal runs locally in your browser. Files are never uploaded, stored, or shared with external servers.</p>
+        <h3>Your Documents. Your Privacy.</h3>
+        <p>Study2Success is designed to process documents with privacy in mind. Protected government and identity documents are not eligible for watermark removal. Temporary processing data is cleaned up after use.</p>
       </article>
     </section>
   </main>

@@ -21,6 +21,8 @@
  *  - 'embedded'           (Low/structural detection, not safely removable automatically)
  */
 
+import { classifyDocumentSafety, BLOCKED_NOTICE_MESSAGE } from './document-safety.js';
+
 export const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 export const S2S_MARKER = 'S2S_WATERMARK';
 
@@ -634,6 +636,12 @@ export async function detectWatermarks(pdfBytes, PDFLib) {
  * Preserves all unrelated text, images, diagrams, page dimensions, rotation, and metadata.
  */
 export async function removeSelectedWatermarks(pdfBytes, selectedElementIds, PDFLib, options = {}) {
+  // Hard security gate — cannot be bypassed by UI confirmation or direct caller options
+  const safety = await classifyDocumentSafety(pdfBytes, PDFLib, { fileName: options.fileName });
+  if (safety.blocked || !safety.allowRemoval) {
+    throw new Error(BLOCKED_NOTICE_MESSAGE);
+  }
+
   const removeAllLinks = Boolean(options.removeAllLinks);
   const removeVisibleUrlIds =
     options.removeVisibleUrlIds instanceof Set

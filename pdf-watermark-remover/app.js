@@ -1,4 +1,9 @@
 import {
+  classifyDocumentSafety,
+  BLOCKED_NOTICE_TITLE,
+  BLOCKED_NOTICE_MESSAGE
+} from './document-safety.js';
+import {
   validatePdfBytes,
   detectWatermarks,
   removeSelectedWatermarks,
@@ -41,6 +46,13 @@ const els = {
   replaceFileBtn: document.getElementById('replaceFileBtn'),
   removeFileBtn: document.getElementById('removeFileBtn'),
   workspaceSection: document.getElementById('workspaceSection'),
+  protectionNoticeSection: document.getElementById('protectionNoticeSection'),
+  protectionNoticeTitle: document.getElementById('protectionNoticeTitle'),
+  protectionCategoryBadge: document.getElementById('protectionCategoryBadge'),
+  protectionNoticeMessage: document.getElementById('protectionNoticeMessage'),
+  protectionReason: document.getElementById('protectionReason'),
+  protectionRecommendation: document.getElementById('protectionRecommendation'),
+  protectionClearBtn: document.getElementById('protectionClearBtn'),
   previewTitle: document.getElementById('previewTitle'),
   previewStatusBadge: document.getElementById('previewStatusBadge'),
   prevPageBtn: document.getElementById('prevPageBtn'),
@@ -157,6 +169,7 @@ async function resetApp() {
   els.authCheckbox.checked = false;
   els.uploadSection.classList.remove('is-hidden');
   els.fileBarSection.classList.add('is-hidden');
+  els.protectionNoticeSection?.classList.add('is-hidden');
   els.workspaceSection.classList.add('is-hidden');
   els.resultSection.classList.add('is-hidden');
   els.thumbStrip.innerHTML = '';
@@ -452,6 +465,25 @@ async function handleFileSelected(file) {
       return;
     }
 
+    // Document Safety Inspection (runs locally; never logs sensitive text)
+    const safety = await classifyDocumentSafety(bytes, window.PDFLib, { fileName: file.name });
+    if (safety.blocked || !safety.allowRemoval) {
+      els.uploadSection.classList.add('is-hidden');
+      els.fileBarSection.classList.add('is-hidden');
+      els.workspaceSection.classList.add('is-hidden');
+      els.resultSection.classList.add('is-hidden');
+      if (els.protectionNoticeSection) {
+        els.protectionNoticeTitle.textContent = BLOCKED_NOTICE_TITLE;
+        els.protectionCategoryBadge.textContent = safety.categoryLabel;
+        els.protectionNoticeMessage.textContent = BLOCKED_NOTICE_MESSAGE;
+        els.protectionReason.textContent = `Reason: ${safety.reason}`;
+        els.protectionRecommendation.textContent = `Recommendation: ${safety.recommendation}`;
+        els.protectionNoticeSection.classList.remove('is-hidden');
+      }
+      return;
+    }
+    els.protectionNoticeSection?.classList.add('is-hidden');
+
     state.originalFile = file;
     state.originalBytes = bytes;
     state.cleanedBytes = null;
@@ -518,7 +550,7 @@ async function handleRemoveWatermarks() {
       state.originalBytes,
       state.selectedIds,
       window.PDFLib,
-      { removeAllLinks, removeVisibleUrlIds }
+      { removeAllLinks, removeVisibleUrlIds, fileName: state.originalFile?.name }
     );
 
     setProgress(85, 'Preparing cleaned PDF preview...');
@@ -603,6 +635,7 @@ els.fileInput.addEventListener('change', (e) => {
 
 els.replaceFileBtn.addEventListener('click', () => els.fileInput.click());
 els.removeFileBtn.addEventListener('click', resetApp);
+els.protectionClearBtn?.addEventListener('click', resetApp);
 els.processAnotherBtn.addEventListener('click', resetApp);
 
 els.prevPageBtn.addEventListener('click', () => {
